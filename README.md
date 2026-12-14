@@ -1,14 +1,39 @@
-# Photo Mosaic
+# PhotoMosaic
 
-Aplicación para generar mosaicos fotográficos optimizados para impresión,
-distribuyendo automáticamente un conjunto de imágenes en el menor número
-posible de páginas y maximizando el aprovechamiento del papel.
+Aplicación de escritorio local para distribuir fotografías en páginas listas
+para imprimir. La exportación principal es un archivo JPG por página, con DPI
+configurable para conservar el tamaño físico al imprimir al 100 %.
+
+## Estado actual
+
+El primer MVP permite importar JPG, PNG, WebP y TIFF, ajustar el tamaño de papel
+y de las fotografías, configurar márgenes y separación, cambiar el número de
+copias, rotar automáticamente y exportar páginas JPG. La interfaz incluye una
+vista esquemática de la distribución.
+
+La distribución actual usa una cuadrícula regular para fotografías de un mismo
+tamaño. MaxRects y la mezcla de tamaños quedan para una iteración posterior.
+
+## Ejecutar desde código
+
+```sh
+cargo run
+cargo test
+```
+
+La app procesa las imágenes localmente. Para imprimir a tamaño real, selecciona
+"Tamaño real" o "100 %" en el diálogo de impresión; no uses "Ajustar a página".
+
+## Release para Windows
+
+Al publicar un tag `v*`, GitHub Actions ejecuta los tests, compila para Windows
+x64 y adjunta `PhotoMosaic-windows-x64.zip` a un GitHub Release.
 
 ## Objetivo
 
 Permitir al usuario seleccionar un número indeterminado de fotografías,
 establecer las dimensiones de las páginas y de las fotografías, y generar
-un documento listo para imprimir, minimizando el desperdicio de papel.
+archivos JPG listos para imprimir, minimizando el desperdicio de papel.
 
 ## Características
 
@@ -79,9 +104,8 @@ distribución encontrada, sin garantizar necesariamente el óptimo global.
 
 ### Exportación
 
-- PDF multipágina.
-- PNG por página.
-- JPEG por página.
+- JPEG por página (formato de exportación principal).
+- PNG por página (pendiente).
 - Impresión directa.
 - Exportación de todas las páginas en un archivo ZIP.
 - Conservación de las dimensiones físicas originales.
@@ -121,28 +145,32 @@ La aplicación mostrará las siguientes estadísticas:
 
 ## Criterios de aceptación
 
-- Todas las fotografías deben aparecer en el documento generado.
+- Todas las fotografías deben aparecer en las páginas exportadas.
 - Ninguna fotografía puede solaparse con otra.
 - Ninguna fotografía puede exceder el área de impresión.
 - Las dimensiones físicas deben respetarse durante la exportación.
 - Los márgenes y separaciones deben respetarse.
 - El resultado debe minimizar el número de páginas.
-- El PDF debe poder imprimirse a escala 1:1, sin ajustes automáticos.
+- Los JPG deben incluir DPI y dimensiones de píxeles calculadas para imprimir a escala 1:1.
 
 ## Roadmap
 
-- [ ] Carga y gestión de imágenes.
-- [ ] Configuración de páginas.
-- [ ] Configuración de fotografías.
-- [ ] Motor de optimización.
-- [ ] Rotación automática.
-- [ ] Vista previa multipágina.
-- [ ] Exportación a PDF.
-- [ ] Exportación a PNG y JPEG.
+- [x] Carga de imágenes, copias y eliminación.
+- [x] Dimensiones personalizadas de página y fotografía.
+- [x] Márgenes, separación y DPI configurables.
+- [x] Distribución en cuadrícula y rotación automática.
+- [x] Vista previa esquemática de página.
+- [x] Exportación de una imagen JPG por página.
+- [ ] Motor MaxRects para mejorar el aprovechamiento.
+- [ ] Perfiles de página predefinidos y orientación automática.
+- [ ] Modos Contain y Stretch.
+- [ ] Vista previa de fotografías y navegación multipágina.
+- [ ] Reordenación manual de fotografías.
 - [ ] Marcas de corte.
 - [ ] Estadísticas de optimización.
 - [ ] Impresión directa.
 - [ ] Guardado de perfiles de configuración.
 - [ ] Soporte para fotografías de diferentes tamaños.
-- [ ] Tests unitarios y de integración.
-- [ ] Distribución multiplataforma.
+- [x] Tests unitarios del empaquetador.
+- [x] Pipeline de release portable para Windows x64.
+- [ ] Distribución para macOS y Linux.
