@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use eframe::egui;
 use image::{DynamicImage, ImageReader};
-use packing::{Layout, PackingConfig, plan_layout};
+use packing::{Layout, PackingConfig, plan_layout, should_rotate_photo};
 
 const MAX_PAGE_PIXELS: u64 = 100_000_000;
 
@@ -15,6 +15,8 @@ const MAX_PAGE_PIXELS: u64 = 100_000_000;
 struct Photo {
     path: PathBuf,
     name: String,
+    width: u32,
+    height: u32,
     copies: u32,
 }
 
@@ -79,9 +81,11 @@ impl PhotoMosaicApp {
                     .decode()
                     .map_err(std::io::Error::other)
             }) {
-                Ok(_) => self.photos.push(Photo {
+                Ok(image) => self.photos.push(Photo {
                     path,
                     name,
+                    width: image.width(),
+                    height: image.height(),
                     copies: 1,
                 }),
                 Err(error) => self.notice = format!("Could not open {name}: {error}"),
@@ -99,9 +103,21 @@ impl PhotoMosaicApp {
             photo_height: self.photo_height_mm,
             margin: self.margin_mm,
             gap: self.gap_mm,
-            allow_rotation: self.rotate,
         };
-        match plan_layout(&items, config) {
+        let rotations: Vec<bool> = self
+            .photos
+            .iter()
+            .map(|photo| {
+                self.rotate
+                    && should_rotate_photo(
+                        photo.width,
+                        photo.height,
+                        self.photo_width_mm,
+                        self.photo_height_mm,
+                    )
+            })
+            .collect();
+        match plan_layout(&items, &rotations, config) {
             Ok(layout) if !layout.placements.is_empty() => {
                 self.notice = format!(
                     "{} copies arranged across {} page(s), {} per page.",
@@ -242,7 +258,7 @@ impl eframe::App for PhotoMosaicApp {
                     )
                     .changed();
                 changed |= ui
-                    .checkbox(&mut self.rotate, "Allow 90-degree rotation")
+                    .checkbox(&mut self.rotate, "Rotate to match target orientation")
                     .changed();
                 ui.separator();
                 ui.heading("Export");

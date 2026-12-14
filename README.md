@@ -8,8 +8,10 @@ configurable para conservar el tamaño físico al imprimir al 100 %.
 
 El primer MVP permite importar JPG, PNG, WebP y TIFF, ajustar el tamaño de papel
 y de las fotografías, configurar márgenes y separación, cambiar el número de
-copias, rotar automáticamente y exportar páginas JPG. La interfaz incluye una
-vista esquemática de la distribución.
+copias, rotar automáticamente cada imagen para coincidir con la orientación del
+tamaño destino y exportar páginas JPG. El ajuste Cover mantiene la proporción
+pero recorta los bordes que excedan la celda. La interfaz incluye una vista
+esquemática de la distribución.
 
 La distribución actual usa una cuadrícula regular para fotografías de un mismo
 tamaño. MaxRects y la mezcla de tamaños quedan para una iteración posterior.
@@ -158,7 +160,7 @@ La aplicación mostrará las siguientes estadísticas:
 - [x] Carga de imágenes, copias y eliminación.
 - [x] Dimensiones personalizadas de página y fotografía.
 - [x] Márgenes, separación y DPI configurables.
-- [x] Distribución en cuadrícula y rotación automática.
+- [x] Distribución en cuadrícula y rotación individual según orientación.
 - [x] Vista previa esquemática de página.
 - [x] Exportación de una imagen JPG por página.
 - [ ] Motor MaxRects para mejorar el aprovechamiento.
